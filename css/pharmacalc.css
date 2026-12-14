@@ -1,0 +1,811 @@
+/* ==========================================================================
+   Enesthesia PharmaCalc v1.2 — Application Layout & Components
+   White & Royal Blue Light Default + Full Dark Mode Parity
+   Zero-clipping wrapped category menu, responsive patient bar, cards, table,
+   emergency rescue hub, LA toxicity mixer & printable OT syringe tray.
+   ========================================================================== */
+
+/* Top Sticky Navigation Header (Royal Blue Top Accent Stripe) */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-header);
+  backdrop-filter: blur(8px);
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+.header-inner {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28);
+  flex-shrink: 0;
+}
+.brand-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+.brand-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+[data-theme="dark"] .brand-sub {
+  color: var(--c-cyan);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tray-count-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.mtab-btn:not(.active) .tray-count-pill {
+  background: var(--accent-soft-bg);
+  color: var(--accent-soft-text);
+}
+
+/* Main Page Container */
+.app-main {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 16px 18px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+   PATIENT ANTHROPOMETRICS & LIVE SCALAR ENGINE
+   ========================================================================== */
+.patient-shell {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.patient-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.patient-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.patient-heading h2 {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+[data-theme="dark"] .patient-heading h2 {
+  color: #93c5fd;
+}
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preset-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.preset-chip:hover { border-color: var(--accent-hover); color: var(--accent-soft-text); background: var(--accent-soft-bg); }
+.preset-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.patient-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.field-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field-box label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.input-combo {
+  display: flex;
+  gap: 5px;
+}
+.input-combo input { flex: 1; min-width: 0; }
+.input-combo select { width: 72px; flex-shrink: 0; }
+
+/* Live Derived Scalars Strip */
+.scalars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 8px;
+}
+.scalar-tile {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scalar-tile.highlight {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+}
+.scalar-tile.warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+.st-k {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+.st-v {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+.scalar-tile.highlight .st-v { color: var(--accent-soft-text); }
+.scalar-tile.warn .st-v { color: var(--warn-text); }
+.st-s {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.paed-airway-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--cyan-bg);
+  border: 1px solid var(--cyan-border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cyan-text);
+}
+.paed-airway-bar strong { color: var(--text-strong); }
+
+/* ==========================================================================
+   MAIN SECTION NAVIGATION TABS
+   ========================================================================== */
+.main-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 8px;
+}
+.main-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.mtab-btn:hover { color: var(--accent-soft-text); border-color: var(--accent-soft-border); background: var(--accent-soft-bg); }
+.mtab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+}
+.mtab-btn.tab-rescue.active {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+}
+.tab-status-note {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   TAB 1: DRUG FORMULARY — SEARCH + FULLY WRAPPED CATEGORY MENU (NO CUT-OFF!)
+   ========================================================================== */
+.formulary-toolbar {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+  box-shadow: var(--shadow-sm);
+}
+.search-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.search-input-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 220px;
+}
+.search-input-wrap input {
+  padding-left: 34px;
+  padding-right: 32px;
+}
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+  font-size: 13px;
+}
+.search-clear-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.search-clear-btn:hover { color: var(--text-strong); }
+.formulary-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result-count-lbl {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* WRAPPED CATEGORY MENU — Every single button wraps cleanly, ZERO horizontal clipping! */
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  overflow: visible;
+}
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-inset);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: all 0.14s ease;
+}
+.cat-pill:hover {
+  border-color: var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  color: var(--accent-soft-text);
+}
+.cat-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+.cat-cnt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.cat-pill.active .cat-cnt {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Drug Cards Grid */
+.drug-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.drug-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--iso, #2563eb);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+.drug-card:hover {
+  border-color: var(--accent-soft-border);
+  border-left-color: var(--iso, #2563eb);
+  box-shadow: var(--shadow-md);
+}
+.dc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dc-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+.dc-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+.dc-dose-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dc-dose-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dc-dose-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--dose-color);
+}
+.dc-dose-rule {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.dc-dose-vol {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--vol-color);
+}
+.dc-warn-note {
+  font-size: 11px;
+  color: var(--warn-text);
+  font-weight: 700;
+}
+.dc-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.dc-meta-row strong { color: var(--text-main); }
+.dc-effects {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.dc-effects strong { color: var(--text-main); }
+.dc-rescue-strip {
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+}
+.dc-rescue-strip strong { color: var(--danger-strong); }
+.dc-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Drug Table View */
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.data-table th,
+.data-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+.data-table th {
+  background: var(--bg-inset);
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.data-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+.tbl-iso-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.tbl-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   TAB 2: EMERGENCY TOXICITY & RESCUE HUB
+   ========================================================================== */
+.rescue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.rescue-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--c-red);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+.rescue-card.sev-warning { border-top-color: var(--c-amber); }
+.rescue-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rescue-head h3 { font-size: 15.5px; font-weight: 800; color: var(--text-strong); }
+.rescue-sub { font-size: 12px; color: var(--accent); font-family: var(--font-mono); font-weight: 700; margin-top: 2px; }
+[data-theme="dark"] .rescue-sub { color: var(--c-cyan); }
+.rescue-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rescue-step {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--text-main);
+}
+.rescue-step strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+[data-theme="dark"] .rescue-step strong { color: #93c5fd; }
+
+.section-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.section-card h3 {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-strong);
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   TAB 3: LOCAL ANAESTHETIC COMBINED TOXICITY MIXER
+   ========================================================================== */
+.mixer-meter-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.mixer-meter-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.mixer-pct-big {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 800;
+}
+.meter-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+}
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--c-green);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+.meter-fill.warn { background: var(--c-amber); }
+.meter-fill.danger { background: var(--c-red); }
+
+.mixer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mixer-row {
+  display: grid;
+  grid-template-columns: 1.8fr 0.8fr 0.8fr 1fr;
+  gap: 10px;
+  align-items: end;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.mixer-row-out {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+
+/* ==========================================================================
+   TAB 4: OT SYRINGE TRAY
+   ========================================================================== */
+.tray-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   INTERACTIVE SYRINGE / PUMP CALCULATOR MODAL
+   ========================================================================== */
+.calc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.calc-stat {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.calc-stat span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); }
+.calc-stat strong { font-family: var(--font-mono); font-size: 19px; color: var(--dose-color); }
+.calc-stat strong.is-vol { color: var(--vol-color); }
+.calc-stat strong.is-scalar { color: var(--scalar-color); font-size: 15px; }
+
+.modal-warn-banner {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.calc-controls-panel {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.calc-detail-section {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+}
+.calc-detail-section.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+.calc-detail-section.is-rescue {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+.calc-detail-section h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.calc-detail-section.is-warn h4 { color: var(--warn-text); }
+.calc-detail-section.is-rescue h4 { color: var(--danger-strong); }
+.calc-detail-section ul {
+  padding-left: 18px;
+  color: var(--text-main);
+}
+.calc-detail-section li { margin-bottom: 3px; }
+.modal-rescue-note {
+  margin-top: 4px;
+  color: var(--danger-text);
+}
+
+.app-footer {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 14px 18px 26px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+.app-footer strong { color: var(--warn-text); }
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (All Devices — Zero Hidden Text!)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .patient-inputs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rescue-grid { grid-template-columns: 1fr; }
+  .mixer-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .header-inner { padding: 8px 12px; }
+  .app-main { padding: 10px 12px 28px; }
+  .patient-inputs-grid { grid-template-columns: 1fr; }
+  .drug-cards-grid { grid-template-columns: 1fr; }
+  .calc-summary-grid { grid-template-columns: 1fr; }
+  .mixer-row { grid-template-columns: 1fr; }
+  .cat-pill { white-space: normal; font-size: 11.5px; padding: 5px 10px; }
+}

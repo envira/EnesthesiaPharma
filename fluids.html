@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Enesthesia FluidCalc | Perioperative IV Fluids, Transplant &amp; Age-Based Calculator</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <script>
+    (function(){try{var t=localStorage.getItem('enesthesia_pharmacalc_theme_v1');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+  </script>
+
+  <!-- Separated Stylesheets -->
+  <link rel="stylesheet" href="css/base.css?v=2.0" />
+  <link rel="stylesheet" href="css/pharmacalc.css?v=2.0" />
+  <link rel="stylesheet" href="css/fluids.css?v=2.0" />
+
+  <!-- Separated Modular Scripts -->
+  <script defer src="js/scalars.js?v=2.0"></script>
+  <script defer src="js/fluids-db.js?v=2.0"></script>
+  <script defer src="js/fluid-scenarios.js?v=2.0"></script>
+  <script defer src="js/fluids-app.js?v=2.0"></script>
+</head>
+<body>
+
+  <!-- Sticky Compact Header with Module Page Switcher & Light/Dark Toggle -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+            <path d="M32 10 C32 10 16 29 16 40 A16 16 0 0 0 48 40 C48 29 32 10 32 10 Z" stroke="#ffffff" stroke-width="4" fill="rgba(255,255,255,0.22)" />
+            <path d="M25 41 A7 7 0 0 0 32 48" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Enesthesia FluidCalc</div>
+          <div class="brand-sub">Perioperative IV Fluids · Transplant · Age-Based &amp; Blood Math</div>
+        </div>
+      </div>
+
+      <nav class="module-switcher" aria-label="Module Pages">
+        <a href="index.html" class="mod-link">Drug Formulary (110)</a>
+        <a href="fluids.html" class="mod-link active" aria-current="page">IV Fluids &amp; Scenarios</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Color Theme">
+          <button type="button" class="theme-opt active" data-theme-opt="light" aria-pressed="true" title="White &amp; Royal Blue Light Theme">&#9728; Light</button>
+          <button type="button" class="theme-opt" data-theme-opt="dark" aria-pressed="false" title="Dark Clinical Theme">&#9790; Dark</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Shared Patient Anthropometrics Panel (Auto-Synced with index.html!) -->
+    <section class="patient-shell" aria-label="Patient Anthropometrics">
+      <div class="patient-top-row">
+        <div class="patient-heading">
+          <h2>Patient Profile &amp; Fluid Baseline</h2>
+          <span class="badge badge-cyan" id="patient-summary-badge">Male · 40 yr · 70 kg · 172 cm · BMI 23.7</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="preset-row" id="patient-presets"></div>
+          <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-patient">Compact</button>
+        </div>
+      </div>
+
+      <div id="patient-collapsible" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="patient-inputs-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+          <div class="field-box">
+            <label for="inp-age">Age</label>
+            <div class="input-combo">
+              <input type="number" id="inp-age" min="0.1" max="105" step="0.5" value="40" />
+              <select id="sel-age-unit" aria-label="Age Unit">
+                <option value="yr" selected>yrs</option>
+                <option value="mo">mos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <label for="sel-sex">Sex</label>
+            <select id="sel-sex">
+              <option value="male" selected>Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="field-box">
+            <label for="inp-height">Height (cm)</label>
+            <input type="number" id="inp-height" min="42" max="230" step="1" value="172" />
+          </div>
+
+          <div class="field-box">
+            <label for="inp-weight">Actual Weight — TBW (kg)</label>
+            <input type="number" id="inp-weight" min="1.5" max="300" step="0.5" value="70" />
+          </div>
+        </div>
+
+        <div class="scalars-grid" id="scalars-grid"></div>
+        <div class="paed-airway-bar hidden" id="paed-airway-bar"></div>
+      </div>
+    </section>
+
+    <!-- 4-Tab Perioperative Fluids Navigation -->
+    <nav class="main-tabs-bar" aria-label="Fluid Therapy Sections">
+      <div class="main-tabs" id="fluid-main-tabs">
+        <button type="button" class="mtab-btn active" data-tab="scenarios">1. Age &amp; Surgery Scenarios + OT Calculator</button>
+        <button type="button" class="mtab-btn" data-tab="formulary">2. All IV Fluids Formulary (26)</button>
+        <button type="button" class="mtab-btn" data-tab="specialized">3. MABL, Burns &amp; Na⁺ Calculators</button>
+        <button type="button" class="mtab-btn" data-tab="balance">
+          4. Case Fluid Balance <span class="tray-count-pill" id="bal-count-pill">0</span>
+        </button>
+      </div>
+      <span class="tab-status-note">Sterofundin ISO · Plasma-Lyte · Liver/Renal Transplant · APA/ESPA Paed · Live SID Impact</span>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- TAB 1: AGE & SURGERY SCENARIOS + INTERACTIVE OT FLUID CALCULATOR   -->
+    <!-- ================================================================== -->
+    <section id="ftab-scenarios">
+      <div class="formulary-toolbar">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:12.5px;color:var(--text-strong);">Filter Perioperative Fluid Scenarios by Age Group &amp; Specialty:</strong>
+          <span class="txt-muted" style="font-size:11.5px;">Click any scenario to load its phase-by-phase protocol &amp; auto-configure the OT Fluid Calculator</span>
+        </div>
+        <div class="category-pills" id="scenario-age-pills" role="group" aria-label="Age Group Scenarios"></div>
+      </div>
+
+      <div class="scenario-picker-grid" id="scenario-picker-grid"></div>
+
+      <!-- Active Scenario Protocol (Left) + Live OT Calculator & SID Simulator (Right) -->
+      <div class="scenario-workspace">
+        <div class="protocol-panel" id="selected-protocol-panel"></div>
+
+        <aside class="ot-calc-panel" aria-label="Interactive Perioperative Fluid Calculator">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:15.5px;font-weight:800;color:var(--text-strong);margin:0;">Interactive OT Fluid Calculator</h3>
+              <span class="txt-muted" style="font-size:11.5px;">4-2-1 Basal + Fasting + Surgical Loss + EBL + Live Drip Rate</span>
+            </div>
+            <button type="button" class="btn btn-xs btn-accent" id="btn-log-hr1">+ Log Hr 1 to Balance</button>
+          </div>
+
+          <div class="ot-calc-grid">
+            <div class="field-box" style="grid-column:1 / -1;">
+              <label for="sel-ot-fluid">Primary IV Fluid Selected</label>
+              <select id="sel-ot-fluid"></select>
+            </div>
+
+            <div class="field-box">
+              <label for="inp-ot-fast">Clear-Fluid Fasting (hrs)</label>
+              <input type="number" id="inp-ot-fast" min="0" max="24" step="1" value="2" />
+            </div>
+
+            <div class="field-box">
+              <label for="inp-ot-trauma">Surgical Trauma (mL/kg/hr)</label>
+              <input type="number" id="inp-ot-trauma" min="0" max="12" step="0.5" value="5" />
+            </div>
+
+            <div class="field-box">
+              <label for="inp-ot-ebl">Est. Blood Loss — EBL (mL)</label>
+              <input type="number" id="inp-ot-ebl" min="0" max="10000" step="50" value="1200" />
+            </div>
+
+            <div class="field-box">
+              <label for="inp-ot-ascites">Ascites / Drain Loss (mL/hr)</label>
+              <input type="number" id="inp-ot-ascites" min="0" max="2000" step="50" value="300" />
+            </div>
+
+            <div class="field-box" style="grid-column:1 / -1;">
+              <label for="inp-ot-dur">Expected Surgery Duration (hrs)</label>
+              <input type="number" id="inp-ot-dur" min="0.5" max="16" step="0.5" value="6" />
+            </div>
+          </div>
+
+          <div class="hour-schedule-grid" id="hour-schedule-grid"></div>
+
+          <div class="calc-detail-section" id="ot-calc-breakdown" style="margin-bottom:0;font-size:12px;line-height:1.55;"></div>
+          <div class="hidden" id="ot-ebl-alert"></div>
+
+          <!-- Novel Live Electrolyte & Strong Ion Difference (SID) Impact Simulator -->
+          <div class="sid-sim-box">
+            <div class="sid-sim-head">
+              <h4>Live Electrolyte &amp; SID Acid-Base Simulator</h4>
+              <span class="badge badge-blue" id="sid-fluid-badge">Plasma-Lyte · 2.5 L</span>
+            </div>
+            <div class="electrolyte-mini-grid" id="sid-electrolyte-grid"></div>
+            <div class="alert-list" id="sid-alerts-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: COMPLETE IV FLUIDS FORMULARY (26 FLUIDS)                    -->
+    <!-- ================================================================== -->
+    <section id="ftab-formulary" class="hidden">
+      <div class="formulary-toolbar">
+        <div class="search-controls-row">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" id="inp-fsearch" placeholder="Search any fluid, electrolyte, or use (e.g. sterofundin, plasma-lyte, isolyte-p, albumin, hypertonic, PRBC)..." autocomplete="off" />
+            <button type="button" class="search-clear-btn hidden" id="btn-clear-fsearch" title="Clear search">&times;</button>
+          </div>
+          <div class="formulary-meta-right">
+            <span class="result-count-lbl" id="fluid-result-count">26 of 26 fluids</span>
+            <div class="segmented" id="fluid-view-toggle" role="group" aria-label="Fluid View">
+              <button type="button" class="seg-btn active" data-view="cards">Cards</button>
+              <button type="button" class="seg-btn" data-view="table">Electrolyte Table</button>
+            </div>
+          </div>
+        </div>
+        <div class="category-pills" id="fluid-category-pills" role="group" aria-label="Fluid Categories"></div>
+      </div>
+
+      <div class="drug-cards-grid" id="fluid-cards-grid"></div>
+
+      <div class="table-scroll-wrap hidden" id="fluid-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>IV Fluid &amp; Tonicity</th>
+              <th>Na⁺</th>
+              <th>K⁺</th>
+              <th>Cl⁻</th>
+              <th>Ca²⁺</th>
+              <th>Buffer / Glucose</th>
+              <th>Osm / SID</th>
+              <th>Patient Dose</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fluid-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="section-card hidden" id="fluid-empty" style="text-align:center;margin-top:12px;">
+        <p class="txt-muted" style="margin-bottom:10px;">No IV fluids matched your search or category filter.</p>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-reset-fluid-filters">Reset Fluid Filters</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: SPECIALIZED CALCULATORS (MABL, PARKLAND BURNS, NA+ RESCUE)  -->
+    <!-- ================================================================== -->
+    <section id="ftab-specialized" class="hidden">
+      <div class="spec-calcs-grid">
+        <!-- 1. MABL & Transfusion Calculator -->
+        <article class="spec-card is-blood">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;">MABL &amp; Blood Transfusion Calculator</h3>
+              <span class="txt-muted" style="font-size:11.5px;">EBV, Allowable Blood Loss, ATLS Class &amp; Component Doses</span>
+            </div>
+            <span class="badge badge-green" id="mabl-atls-badge">Class I</span>
+          </div>
+          <div class="spec-inputs">
+            <div class="field-box"><label for="inp-mabl-shb">Starting Hb (g/dL)</label><input type="number" id="inp-mabl-shb" step="0.5" min="4" max="22" value="12.0" /></div>
+            <div class="field-box"><label for="inp-mabl-thb">Target Min Hb (g/dL)</label><input type="number" id="inp-mabl-thb" step="0.5" min="3" max="15" value="8.0" /></div>
+            <div class="field-box" style="grid-column:1 / -1;"><label for="inp-mabl-ebl">Measured / Estimated Blood Loss (mL)</label><input type="number" id="inp-mabl-ebl" step="50" min="0" max="10000" value="800" /></div>
+          </div>
+          <div class="spec-results" id="mabl-results"></div>
+        </article>
+
+        <!-- 2. Parkland / ABA Thermal Burns Calculator -->
+        <article class="spec-card is-burn">
+          <div>
+            <h3 style="margin:0;font-size:15.5px;">Burn Resuscitation (Parkland / ABA)</h3>
+            <span class="txt-muted" style="font-size:11.5px;">Auto-adds 4-2-1 Dextrose Maintenance in Children &lt; 30 kg</span>
+          </div>
+          <div class="spec-inputs">
+            <div class="field-box"><label for="inp-burn-tbsa">Burn Area (% TBSA)</label><input type="number" id="inp-burn-tbsa" min="5" max="100" step="5" value="30" /></div>
+            <div class="field-box"><label for="inp-burn-hrs">Hours Since Burn</label><input type="number" id="inp-burn-hrs" min="0" max="7.5" step="0.5" value="1" /></div>
+            <div class="field-box" style="grid-column:1 / -1;">
+              <label for="sel-burn-formula">Formula Multiplier</label>
+              <select id="sel-burn-formula">
+                <option value="4" selected>Parkland Standard (4 mL/kg/%TBSA — Paed / Electrical / Severe)</option>
+                <option value="3">Modified Paed / Intermediate (3 mL/kg/%TBSA)</option>
+                <option value="2">ABA / Modified Brooke (2 mL/kg/%TBSA — Adult Thermal)</option>
+              </select>
+            </div>
+          </div>
+          <div class="spec-results" id="burns-results"></div>
+        </article>
+
+        <!-- 3. Dysnatraemia (Adrogue-Madias & Free Water Deficit) -->
+        <article class="spec-card is-na">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;font-size:15.5px;">Sodium Correction &amp; Free Water Deficit</h3>
+              <span class="txt-muted" style="font-size:11.5px;">Adrogue-Madias 3% HTS Rate + Strict ODS Safety Cap</span>
+            </div>
+            <span class="badge badge-red" id="na-mode-badge">HYPONATRAEMIA</span>
+          </div>
+          <div class="spec-inputs">
+            <div class="field-box"><label for="inp-na-cur">Current Serum Na⁺ (mEq/L)</label><input type="number" id="inp-na-cur" min="95" max="185" step="1" value="118" /></div>
+            <div class="field-box"><label for="inp-na-tgt">Desired 24h Na⁺ (mEq/L)</label><input type="number" id="inp-na-tgt" min="100" max="165" step="1" value="126" /></div>
+          </div>
+          <div class="spec-results" id="na-results"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 4: RUNNING CASE FLUID BALANCE & ELECTROLYTE SHEET              -->
+    <!-- ================================================================== -->
+    <section id="ftab-balance" class="hidden">
+      <div class="print-only" style="margin-bottom:14px;">
+        <h2 style="font-size:18px;margin-bottom:4px;">Enesthesia FluidCalc — Case Fluid Balance &amp; Electrolyte Summary</h2>
+        <p id="print-fluid-patient" style="font-size:12px;font-family:monospace;"></p>
+      </div>
+
+      <div class="section-card">
+        <div class="tray-toolbar no-print">
+          <div>
+            <h3 style="margin-bottom:2px;">Live Case Fluid Balance &amp; Cumulative Electrolyte Tracker</h3>
+            <p class="txt-muted" style="font-size:12px;">Track intake, outputs, net balance (mL/kg), and cumulative Na⁺ / Cl⁻ / K⁺ load across the surgery.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-bal-copy">Copy Summary</button>
+            <button type="button" class="btn btn-sm btn-accent" id="btn-bal-print">Print Sheet</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-bal-clear">Clear Log</button>
+          </div>
+        </div>
+
+        <div class="balance-kpis" id="balance-kpis"></div>
+
+        <form class="bal-log-form no-print" id="bal-log-form">
+          <div class="field-box">
+            <label for="sel-bal-dir">Direction</label>
+            <select id="sel-bal-dir">
+              <option value="in" selected>Intake (+ IV / Blood)</option>
+              <option value="out">Output (− Loss / Urine)</option>
+            </select>
+          </div>
+
+          <div class="field-box" id="bal-fluid-box">
+            <label for="sel-bal-fluid">IV Fluid / Blood Product</label>
+            <select id="sel-bal-fluid"></select>
+          </div>
+
+          <div class="field-box hidden" id="bal-output-box">
+            <label for="sel-bal-output">Output / Loss Source</label>
+            <select id="sel-bal-output">
+              <option value="Estimated Blood Loss (EBL)">Estimated Blood Loss (EBL)</option>
+              <option value="Urine Output">Urine Output</option>
+              <option value="Ascites Drained">Ascites Drained</option>
+              <option value="Surgical Drain / Suction">Surgical Drain / Suction</option>
+              <option value="NG Aspirate / GI Loss">NG Aspirate / GI Loss</option>
+            </select>
+          </div>
+
+          <div class="field-box">
+            <label for="inp-bal-ml">Volume (mL)</label>
+            <input type="number" id="inp-bal-ml" min="5" max="5000" step="25" placeholder="e.g. 500" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="height:35px;">+ Log Entry</button>
+        </form>
+
+        <div class="table-scroll-wrap hidden" id="balance-table-wrap" style="margin-top:0;">
+          <table class="data-table tray-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Fluid / Source</th>
+                <th>Volume</th>
+                <th>Electrolytes Delivered (mEq)</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="balance-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="balance-empty" style="text-align:center;padding:24px 10px;" class="txt-muted">
+          No entries logged yet. Add an intake/output above or click <strong>+ Log to Case</strong> on any IV fluid card.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Fluid Monograph & Drip-Rate Modal -->
+  <div class="modal-backdrop hidden" id="fluid-modal" role="dialog" aria-modal="true" aria-labelledby="fmodal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="fmodal-title">Fluid Monograph</h3>
+          <div id="fmodal-sub" class="txt-muted" style="font-size:11.5px;margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-close" id="btn-fmodal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-summary-grid">
+          <div class="calc-stat"><span>Infusion Pump Rate</span><strong id="fmodal-stat-1">—</strong></div>
+          <div class="calc-stat"><span>Macro (20) / Micro (60)</span><strong id="fmodal-stat-2" class="is-vol">—</strong></div>
+          <div class="calc-stat"><span>Weight-Scaled Dose</span><strong id="fmodal-stat-3" class="is-scalar">—</strong></div>
+        </div>
+
+        <div class="calc-controls-panel">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-box"><label for="inp-fmodal-vol">Infusion Volume (mL)</label><input type="number" id="inp-fmodal-vol" min="5" max="5000" step="25" value="500" /></div>
+            <div class="field-box"><label for="inp-fmodal-min">Infusion Duration (min)</label><input type="number" id="inp-fmodal-min" min="5" max="1440" step="5" value="60" /></div>
+          </div>
+          <div id="fmodal-el-load" class="mono txt-muted" style="font-size:11.5px;"></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-accent" id="btn-fmodal-log">+ Log to Case Balance Sheet</button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap" style="margin-top:0;margin-bottom:10px;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Na⁺</th><th>K⁺</th><th>Cl⁻</th><th>Ca²⁺</th><th>Mg²⁺</th><th>Buffer</th><th>Glucose</th><th>Osm</th></tr>
+            </thead>
+            <tbody id="fmodal-electrolytes"></tbody>
+          </table>
+        </div>
+
+        <div class="calc-detail-section">
+          <h4>Age-Based Clinical Dosing Rules</h4>
+          <ul id="fmodal-age-rules"></ul>
+        </div>
+        <div class="calc-detail-section">
+          <h4>Key Clinical Indications</h4>
+          <ul id="fmodal-indications"></ul>
+        </div>
+        <div class="calc-detail-section is-warn">
+          <h4>Contraindications &amp; Pitfalls</h4>
+          <ul id="fmodal-contras"></ul>
+        </div>
+        <div class="calc-detail-section is-rescue">
+          <h4>Overload / Toxicity Rescue</h4>
+          <p id="fmodal-rescue" class="modal-rescue-note"></p>
+        </div>
+        <div class="calc-detail-section" style="margin-bottom:0;">
+          <h4>Anaesthesia Pearls</h4>
+          <p id="fmodal-pearls" class="txt-muted"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span><strong>CLINICAL REFERENCE &amp; EDUCATION AID:</strong> Always individualize fluid therapy using dynamic preload monitors (PPV/SVV/Echo), serial ABGs, electrolytes, urine output &amp; institutional transplant protocols.</span>
+    <span>Enesthesia PharmaCalc &amp; FluidCalc v2.0 · Modular Static Edition</span>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+</body>
+</html>

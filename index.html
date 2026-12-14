@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Enesthesia PharmaCalc | Anaesthesia Drug Dosing, Scalars &amp; Toxicity Rescue</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <script>
+    (function(){try{var t=localStorage.getItem('enesthesia_pharmacalc_theme_v1');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+  </script>
+
+  <!-- Separated Stylesheets -->
+  <link rel="stylesheet" href="css/base.css?v=2.0" />
+  <link rel="stylesheet" href="css/pharmacalc.css?v=2.0" />
+  <link rel="stylesheet" href="css/fluids.css?v=2.0" />
+
+  <!-- Separated Modular Application Scripts -->
+  <script defer src="js/scalars.js?v=2.0"></script>
+  <script defer src="js/drugs-db.js?v=2.0"></script>
+  <script defer src="js/rescue-data.js?v=2.0"></script>
+  <script defer src="js/app.js?v=2.0"></script>
+</head>
+<body>
+
+  <!-- Sticky Compact Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+            <path d="M20 44 L40 24 M36 20 L44 28 M39 23 L46 16 M43 13 L51 21 M24 40 L17 47" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            <circle cx="48" cy="46" r="5" fill="#4ade80" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Enesthesia PharmaCalc</div>
+          <div class="brand-sub">Anaesthesia Dosing · Weight Scalars · Toxicity Rescue</div>
+        </div>
+      </div>
+
+      <nav class="module-switcher" aria-label="Module Pages">
+        <a href="index.html" class="mod-link active" aria-current="page">Drug Formulary (110)</a>
+        <a href="fluids.html" class="mod-link">IV Fluids &amp; Scenarios</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Color Theme">
+          <button type="button" class="theme-opt active" data-theme-opt="light" aria-pressed="true" title="White &amp; Royal Blue Light Theme">&#9728; Light</button>
+          <button type="button" class="theme-opt" data-theme-opt="dark" aria-pressed="false" title="Dark Clinical Theme">&#9790; Dark</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-header-rescue">Emergency Rescue</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-header-tray">
+          OT Syringe Tray <span class="tray-count-pill" id="header-tray-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Patient Anthropometrics & Weight Scalar Engine -->
+    <section class="patient-shell" aria-label="Patient Anthropometrics">
+      <div class="patient-top-row">
+        <div class="patient-heading">
+          <h2>Patient Profile &amp; Weight Scalars</h2>
+          <span class="badge badge-cyan" id="patient-summary-badge">Male · 40 yr · 70 kg · 172 cm · BMI 23.7</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="preset-row" id="patient-presets"></div>
+          <button type="button" class="btn btn-xs btn-ghost" id="btn-toggle-patient">Compact</button>
+        </div>
+      </div>
+
+      <div id="patient-collapsible" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="patient-inputs-grid">
+          <div class="field-box">
+            <label for="inp-age">Age</label>
+            <div class="input-combo">
+              <input type="number" id="inp-age" min="0.1" max="105" step="0.5" value="40" />
+              <select id="sel-age-unit" aria-label="Age Unit">
+                <option value="yr" selected>yrs</option>
+                <option value="mo">mos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-box">
+            <label for="sel-sex">Sex</label>
+            <select id="sel-sex">
+              <option value="male" selected>Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="field-box">
+            <label for="inp-height">Height (cm)</label>
+            <input type="number" id="inp-height" min="42" max="230" step="1" value="172" />
+          </div>
+
+          <div class="field-box">
+            <label for="inp-weight">Actual Weight — TBW (kg)</label>
+            <input type="number" id="inp-weight" min="1.5" max="300" step="0.5" value="70" />
+          </div>
+
+          <div class="field-box">
+            <label for="sel-scalar">Dosing Weight Scalar</label>
+            <select id="sel-scalar">
+              <option value="AUTO" selected>Auto (Drug-Optimal)</option>
+              <option value="TBW">Force TBW (Actual)</option>
+              <option value="IBW">Force IBW (Ideal)</option>
+              <option value="LBW">Force LBW (Lean)</option>
+              <option value="ABW">Force ABW (Adjusted)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="scalars-grid" id="scalars-grid"></div>
+        <div class="paed-airway-bar hidden" id="paed-airway-bar"></div>
+      </div>
+    </section>
+
+    <!-- Main 4-Tab Navigation Bar -->
+    <nav class="main-tabs-bar" aria-label="Tool Sections">
+      <div class="main-tabs" id="main-tabs">
+        <button type="button" class="mtab-btn active" data-tab="formulary">1. Drug Formulary (110)</button>
+        <button type="button" class="mtab-btn tab-rescue" data-tab="rescue">2. Toxicity &amp; Rescue Hub</button>
+        <button type="button" class="mtab-btn" data-tab="lamixer">3. LA Toxicity Mixer</button>
+        <button type="button" class="mtab-btn" data-tab="tray">
+          4. OT Syringe Tray <span class="tray-count-pill" id="tab-tray-count">0</span>
+        </button>
+      </div>
+      <span class="tab-status-note">ISO 26825 syringe color coding · Click any drug for interactive pump/syringe calculator</span>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- TAB 1: DRUG FORMULARY (Search & Wrapped Category Menu Contained Here) -->
+    <!-- ================================================================== -->
+    <section id="tab-formulary">
+      <div class="formulary-toolbar">
+        <div class="search-controls-row">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" id="inp-search" placeholder="Search any drug, class, side effect, toxicity, or antidote (e.g. propofol, LAST, bradycardia, sugammadex)..." autocomplete="off" />
+            <button type="button" class="search-clear-btn hidden" id="btn-clear-search" title="Clear search">&times;</button>
+          </div>
+
+          <div class="formulary-meta-right">
+            <span class="result-count-lbl" id="result-count-lbl">110 of 110 drugs</span>
+            <div class="segmented" id="view-toggle" role="group" aria-label="Formulary View">
+              <button type="button" class="seg-btn active" data-view="cards">Cards</button>
+              <button type="button" class="seg-btn" data-view="table">Table</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fully Wrapped Category Pills — ZERO horizontal clipping on desktop or mobile -->
+        <div class="category-pills" id="category-pills" role="group" aria-label="Drug Categories"></div>
+      </div>
+
+      <!-- Cards View -->
+      <div class="drug-cards-grid" id="drug-cards-grid"></div>
+
+      <!-- Table View -->
+      <div class="table-scroll-wrap hidden" id="drug-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Drug &amp; Class</th>
+              <th>Dose / kg Rule</th>
+              <th>Scalar</th>
+              <th>Calculated Dose &amp; Volume</th>
+              <th>Key Side Effects</th>
+              <th>Rescue / Antidote</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="drug-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty Search State -->
+      <div class="section-card hidden" id="formulary-empty" style="text-align:center;margin-top:12px;">
+        <p style="color:var(--text-muted);margin-bottom:10px;">No anaesthesia drugs matched your current search and category filter.</p>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-reset-filters">Reset Search &amp; Category</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 2: EMERGENCY TOXICITY & RESCUE HUB                             -->
+    <!-- ================================================================== -->
+    <section id="tab-rescue" class="hidden">
+      <div class="rescue-grid" id="rescue-cards-grid"></div>
+
+      <div class="section-card">
+        <h3>Live Weight-Calculated Quick Antidote Reference</h3>
+        <div class="table-scroll-wrap" style="margin-top:0;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Toxicity / Clinical Crisis</th>
+                <th>Rescue Antidote</th>
+                <th>Patient-Calculated Dose</th>
+                <th>Key Clinical Action</th>
+              </tr>
+            </thead>
+            <tbody id="rescue-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 3: LOCAL ANAESTHETIC COMBINED TOXICITY MIXER                   -->
+    <!-- ================================================================== -->
+    <section id="tab-lamixer" class="hidden">
+      <div class="section-card">
+        <div class="tray-toolbar">
+          <div>
+            <h3 style="margin-bottom:2px;">Local Anaesthetic Additive Toxicity Calculator</h3>
+            <p style="font-size:12px;color:var(--text-muted);" id="mixer-wt-note">Calculated on IBW/TBW min.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-mixer-reset">Reset Mixer</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-mixer-open-last">Open LAST Intralipid Protocol</button>
+          </div>
+        </div>
+
+        <div class="mixer-meter-box">
+          <div class="mixer-meter-top">
+            <div>
+              <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;display:block;">Combined Toxic Dose Fraction</span>
+              <span class="mixer-pct-big" id="mixer-total-pct">0%</span>
+            </div>
+            <span class="badge badge-green" id="mixer-status-badge">WITHIN SAFE TOXICITY MARGIN</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="mixer-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="mixer-rows" id="la-mixer-rows"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 4: PRINTABLE OT SYRINGE TRAY                                   -->
+    <!-- ================================================================== -->
+    <section id="tab-tray" class="hidden">
+      <div class="print-only" style="margin-bottom:14px;">
+        <h2 style="font-size:18px;margin-bottom:4px;">Enesthesia PharmaCalc — OT Syringe Preparation Sheet</h2>
+        <p id="print-patient-header" style="font-size:12px;font-family:monospace;"></p>
+      </div>
+
+      <div class="section-card">
+        <div class="tray-toolbar no-print">
+          <div>
+            <h3 style="margin-bottom:2px;">OT Syringe &amp; Infusion Tray</h3>
+            <p style="font-size:12px;color:var(--text-muted);">All draw-up volumes recalculate automatically whenever you change patient age, height, weight, or scalar.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-tray-load-adult">Load Adult GA Tray</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-tray-load-paed">Load Paed GA Tray</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-tray-copy">Copy Text</button>
+            <button type="button" class="btn btn-sm btn-accent" id="btn-tray-print">Print Sheet</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-tray-clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="table-scroll-wrap" id="tray-table-wrap" style="margin-top:0;">
+          <table class="data-table tray-table">
+            <thead>
+              <tr>
+                <th>Drug (ISO Color)</th>
+                <th>Concentration</th>
+                <th>Selected Dose</th>
+                <th>Scalar</th>
+                <th>Total Dose / Rate</th>
+                <th>Syringe Draw / Pump</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tray-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="hidden" id="tray-empty" style="text-align:center;padding:24px 10px;color:var(--text-muted);">
+          Your OT syringe tray is empty. Click <strong>+ Tray</strong> on any drug or load the Adult / Paediatric GA preset above.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Drug Syringe / Pump Calculator & Monograph Modal -->
+  <div class="modal-backdrop hidden" id="calc-modal" role="dialog" aria-modal="true" aria-labelledby="calc-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="calc-modal-title">Drug Calculator</h3>
+          <div id="calc-modal-sub" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-close" id="btn-calc-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-summary-grid">
+          <div class="calc-stat">
+            <span id="modal-stat-1-lbl">Calculated Dose</span>
+            <strong id="modal-stat-1-val">—</strong>
+          </div>
+          <div class="calc-stat">
+            <span id="modal-stat-2-lbl">Draw-Up Volume</span>
+            <strong id="modal-stat-2-val" class="is-vol">—</strong>
+          </div>
+          <div class="calc-stat">
+            <span id="modal-stat-3-lbl">Scalar Used</span>
+            <strong id="modal-stat-3-val" class="is-scalar">—</strong>
+          </div>
+        </div>
+
+        <div class="modal-warn-banner hidden" id="modal-warn-banner"></div>
+
+        <div class="calc-controls-panel" id="calc-controls-panel">
+          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:end;">
+            <div class="field-box">
+              <label for="inp-modal-dose" id="lbl-modal-dose-unit">Target Dose</label>
+              <input type="number" id="inp-modal-dose" min="0" step="0.1" />
+            </div>
+            <div class="field-box">
+              <label for="inp-modal-conc" id="lbl-modal-conc-unit">Concentration</label>
+              <input type="number" id="inp-modal-conc" min="0.001" step="0.1" />
+            </div>
+          </div>
+          <input type="range" id="rng-modal-dose" min="0.1" max="10" step="0.1" />
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-accent" id="btn-modal-add-tray">+ Add / Update in OT Syringe Tray</button>
+          </div>
+        </div>
+
+        <div class="calc-detail-section">
+          <h4>Possible Side Effects</h4>
+          <ul id="modal-side-effects"></ul>
+        </div>
+
+        <div class="calc-detail-section is-warn">
+          <h4>Toxicity &amp; Overdose Signs</h4>
+          <ul id="modal-toxicity"></ul>
+        </div>
+
+        <div class="calc-detail-section is-rescue">
+          <h4>Rescue Drug &amp; Toxicity Management</h4>
+          <div id="modal-rescue-box"></div>
+        </div>
+
+        <div class="calc-detail-section" style="margin-bottom:0;">
+          <h4>Clinical Pearls</h4>
+          <p id="modal-pearls" style="color:var(--text-muted);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span><strong>CLINICAL REFERENCE &amp; EDUCATION AID:</strong> Always double-check drug concentrations, vial labels, institutional protocols, and patient comorbidities before administering any medication.</span>
+    <span>Enesthesia PharmaCalc &amp; FluidCalc v2.0 · Modular Static Edition</span>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+</body>
+</html>
